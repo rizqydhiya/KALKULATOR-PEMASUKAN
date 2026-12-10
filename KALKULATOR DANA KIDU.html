@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bagi Gaji" />
+  <title>Kalkulator Pembagian 3 Rekening (Editable)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --bca: #1d4ed8;
+      --seabank: #ea580c;
+      --jago: #d97706;
+      --accent: #0f172a;
+      --danger: #dc2626;
+      --success: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px 14px 44px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .editable-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      border: 1px dashed transparent;
+      border-radius: 6px;
+      padding: 2px 4px;
+      background: transparent;
+      color: var(--text);
+      width: 100%;
+    }
+
+    .editable-title:focus {
+      outline: none;
+      border-color: #94a3b8;
+      background: #ffffff;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      padding-left: 4px;
+      margin-top: 2px;
+    }
+
+    .btn-reset {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-reset:active {
+      background: #cbd5e1;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .input-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .income-box {
+      display: flex;
+      align-items: center;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .income-box:focus-within {
+      border-color: var(--bca);
+      background: #ffffff;
+    }
+
+    .currency-prefix {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 8px;
+    }
+
+    #incomeInput {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+
+    .helper-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .quick-pills {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .pill:active {
+      background: #e2e8f0;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .summary-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badge-bca { background: #dbeafe; color: var(--bca); }
+    .badge-seabank { background: #ffedd5; color: var(--seabank); }
+    .badge-jago { background: #fef3c7; color: #b45309; }
+
+    .summary-amount {
+      font-size: 13.5px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .summary-pct {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .bar-wrap {
+      height: 10px;
+      width: 100%;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin: 10px 0 6px;
+    }
+
+    .bar-bca { background: var(--bca); transition: width 0.2s ease; }
+    .bar-seabank { background: var(--seabank); transition: width 0.2s ease; }
+    .bar-jago { background: var(--jago); transition: width 0.2s ease; }
+
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .status-ok { color: var(--success); font-weight: 600; }
+    .status-warn { color: var(--danger); font-weight: 600; }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .edit-hint {
+      font-size: 11px;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .control-group {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .editable-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 8px;
+      background: #f8fafc;
+      width: 100%;
+    }
+
+    .editable-label:focus {
+      outline: none;
+      border-style: solid;
+      border-color: var(--bca);
+      background: #ffffff;
+    }
+
+    .pct-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
+
+    .pct-input-wrap input {
+      width: 46px;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+      color: var(--text);
+      outline: none;
+    }
+
+    .pct-unit {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 4px 0;
+      accent-color: var(--accent);
+    }
+
+    .control-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pocket-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .pocket-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .pocket-left {
+      flex: 1;
+    }
+
+    .pocket-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .pocket-pct-input {
+      width: 48px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    .pocket-val {
+      font-size: 14.5px;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .btn-copy {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-copy:active {
+      opacity: 0.88;
+    }
+
+    .copy-feedback {
+      text-align: center;
+      font-size: 12px;
+      color: var(--success);
+      font-weight: 600;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div style="flex: 1;">
+        <input type="text" id="appTitle" class="editable-title" value="Bagi Penghasilan Mingguan" aria-label="Judul Catatan" />
+        <div class="subtitle">Ketuk teks mana saja untuk mengedit nama pos</div>
+      </div>
+      <button type="button" class="btn-reset" onclick="resetDefaults()">Reset Default</button>
+    </header>
+
+    <div class="card">
+      <label class="input-label" for="incomeInput">Penghasilan Bersih Minggu Ini (Rp)</label>
+      <div class="income-box">
+        <span class="currency-prefix">Rp</span>
+        <input type="text" id="incomeInput" inputmode="numeric" value="500.000" placeholder="0" />
+      </div>
+      <div class="helper-note">Ketik nominal bebas (contoh: 437000 atau 615500), angka otomatis terhitung.</div>
+      <div class="quick-pills">
+        <button type="button" class="pill" onclick="setIncome(350000)">350 rb</button>
+        <button type="button" class="pill" onclick="setIncome(450000)">450 rb</button>
+        <button type="button" class="pill" onclick="setIncome(500000)">500 rb</button>
+        <button type="button" class="pill" onclick="setIncome(650000)">650 rb</button>
+        <button type="button" class="pill" onclick="setIncome(750000)">750 rb</button>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-item">
+        <span class="badge badge-bca" id="bcaBadge">BCA</span>
+        <div class="summary-amount" id="bcaAmount">Rp 200.000</div>
+        <div class="summary-pct" id="bcaPctLabel">40%</div>
+      </div>
+      <div class="summary-item">
+        <span class="badge badge-seabank" id="seabankBadge">SeaBank</span>
+        <div class="summary-amount" id="seabankAmount">Rp 175.000</div>
+        <div class="summary-pct" id="seabankPctLabel">35%</div>
+      </div>
+      <div class="summary-item">
+        <span class="badge badge-jago" id="jagoBadge">Bank Jago</span>
+        <div class="summary-amount" id="jagoAmount">Rp 125.000</div>
+        <div class="summary-pct" id="jagoPctLabel">25%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">Atur Nama Pos & Persentase</div>
+        <span class="edit-hint">Bisa diedit</span>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-bca" id="barBca" style="width: 40%;"></div>
+        <div class="bar-seabank" id="barSeabank" style="width: 35%;"></div>
+        <div class="bar-jago" id="barJago" style="width: 25%;"></div>
+      </div>
+      <div class="status-line">
+        <span>Total Alokasi: <strong id="totalPctText" class="status-ok">100%</strong></span>
+        <span id="unallocatedText">Pas 100%</span>
+      </div>
+
+      <div class="control-group">
+        <div class="control-top">
+          <input type="text" id="bcaName" class="editable-label" value="BCA - Tabungan Utama" />
+          <div class="pct-input-wrap">
+            <input type="number" id="bcaPctInput" inputmode="decimal" value="40" min="0" max="100" />
+            <span class="pct-unit">%</span>
+          </div>
+        </div>
+        <input type="range" id="bcaRange" min="0" max="100" value="40" />
+        <div class="control-sub">
+          <span>Estimasi 4 minggu</span>
+          <strong id="bcaMonthly">Rp 800.000</strong>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-top">
+          <input type="text" id="seabankName" class="editable-label" value="SeaBank - Belanja Keperluan" />
+          <div class="pct-input-wrap">
+            <input type="number" id="seabankPctInput" inputmode="decimal" value="35" min="0" max="100" />
+            <span class="pct-unit">%</span>
+          </div>
+        </div>
+        <input type="range" id="seabankRange" min="0" max="100" value="35" />
+        <div class="control-sub">
+          <span>Estimasi 4 minggu</span>
+          <strong id="seabankMonthly">Rp 700.000</strong>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-top">
+          <input type="text" id="jagoName" class="editable-label" value="Bank Jago - Harian" />
+          <div class="pct-input-wrap">
+            <input type="number" id="jagoPctInput" inputmode="decimal" value="25" min="0" max="100" />
+            <span class="pct-unit">%</span>
+          </div>
+        </div>
+        <input type="range" id="jagoRange" min="0" max="100" value="25" />
+        <div class="control-sub">
+          <span>Estimasi 4 minggu</span>
+          <strong id="jagoMonthly">Rp 500.000</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">Kantong Harian (<span id="jagoHeaderTotal">Rp 125.000</span>)</div>
+        <span class="edit-hint" id="pocketPctStatus">Total: 100%</span>
+      </div>
+
+      <div class="pocket-row">
+        <div class="pocket-left">
+          <input type="text" id="pocket1Name" class="editable-label" value="Kantong Bensin / Ongkos" />
+          <div class="pocket-sub-row">
+            <span>Porsi dari Jago:</span>
+            <input type="number" id="pocket1Pct" class="pocket-pct-input" inputmode="decimal" value="40" min="0" max="100" />
+            <span>%</span>
+          </div>
+        </div>
+        <div class="pocket-val" id="bensinAmount">Rp 50.000</div>
+      </div>
+
+      <div class="pocket-row">
+        <div class="pocket-left">
+          <input type="text" id="pocket2Name" class="editable-label" value="Kantong Ngopi / Jajan" />
+          <div class="pocket-sub-row">
+            <span>Porsi dari Jago:</span>
+            <input type="number" id="pocket2Pct" class="pocket-pct-input" inputmode="decimal" value="36" min="0" max="100" />
+            <span>%</span>
+          </div>
+        </div>
+        <div class="pocket-val" id="ngopiAmount">Rp 45.000</div>
+      </div>
+
+      <div class="pocket-row">
+        <div class="pocket-left">
+          <input type="text" id="pocket3Name" class="editable-label" value="Kantong Kuota Internet" />
+          <div class="pocket-sub-row">
+            <span>Porsi dari Jago:</span>
+            <input type="number" id="pocket3Pct" class="pocket-pct-input" inputmode="decimal" value="24" min="0" max="100" />
+            <span>%</span>
+          </div>
+        </div>
+        <div class="pocket-val" id="kuotaAmount">Rp 30.000</div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-copy" onclick="copyReport()">Salin Rincian ke Notes</button>
+    <div class="copy-feedback" id="copyFeedback"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "kalkulator_3_rekening_v2";
+
+    function formatNumberDots(num) {
+      const rounded = Math.round(num || 0);
+      return rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function formatRupiah(num) {
+      return "Rp " + formatNumberDots(num);
+    }
+
+    function parseRawDigits(str) {
+      const cleaned = String(str || "").replace(/[^0-9]/g, "");
+      return cleaned ? parseInt(cleaned, 10) : 0;
+    }
+
+    function getIncomeValue() {
+      return parseRawDigits(document.getElementById("incomeInput").value);
+    }
+
+    function setIncome(val) {
+      document.getElementById("incomeInput").value = formatNumberDots(val);
+      recalculate();
+    }
+
+    function saveState() {
+      try {
+        const state = {
+          appTitle: document.getElementById("appTitle").value,
+          income: getIncomeValue(),
+          bcaName: document.getElementById("bcaName").value,
+          seabankName: document.getElementById("seabankName").value,
+          jagoName: document.getElementById("jagoName").value,
+          bcaPct: document.getElementById("bcaPctInput").value,
+          seabankPct: document.getElementById("seabankPctInput").value,
+          jagoPct: document.getElementById("jagoPctInput").value,
+          pocket1Name: document.getElementById("pocket1Name").value,
+          pocket2Name: document.getElementById("pocket2Name").value,
+          pocket3Name: document.getElementById("pocket3Name").value,
+          pocket1Pct: document.getElementById("pocket1Pct").value,
+          pocket2Pct: document.getElementById("pocket2Pct").value,
+          pocket3Pct: document.getElementById("pocket3Pct").value
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (s.appTitle !== undefined) document.getElementById("appTitle").value = s.appTitle;
+        if (s.income !== undefined) document.getElementById("incomeInput").value = formatNumberDots(s.income);
+        if (s.bcaName !== undefined) document.getElementById("bcaName").value = s.bcaName;
+        if (s.seabankName !== undefined) document.getElementById("seabankName").value = s.seabankName;
+        if (s.jagoName !== undefined) document.getElementById("jagoName").value = s.jagoName;
+        if (s.bcaPct !== undefined) {
+          document.getElementById("bcaPctInput").value = s.bcaPct;
+          document.getElementById("bcaRange").value = s.bcaPct;
+        }
+        if (s.seabankPct !== undefined) {
+          document.getElementById("seabankPctInput").value = s.seabankPct;
+          document.getElementById("seabankRange").value = s.seabankPct;
+        }
+        if (s.jagoPct !== undefined) {
+          document.getElementById("jagoPctInput").value = s.jagoPct;
+          document.getElementById("jagoRange").value = s.jagoPct;
+        }
+        if (s.pocket1Name !== undefined) document.getElementById("pocket1Name").value = s.pocket1Name;
+        if (s.pocket2Name !== undefined) document.getElementById("pocket2Name").value = s.pocket2Name;
+        if (s.pocket3Name !== undefined) document.getElementById("pocket3Name").value = s.pocket3Name;
+        if (s.pocket1Pct !== undefined) document.getElementById("pocket1Pct").value = s.pocket1Pct;
+        if (s.pocket2Pct !== undefined) document.getElementById("pocket2Pct").value = s.pocket2Pct;
+        if (s.pocket3Pct !== undefined) document.getElementById("pocket3Pct").value = s.pocket3Pct;
+      } catch (e) {}
+    }
+
+    function resetDefaults() {
+      document.getElementById("appTitle").value = "Bagi Penghasilan Mingguan";
+      document.getElementById("incomeInput").value = "500.000";
+      document.getElementById("bcaName").value = "BCA - Tabungan Utama";
+      document.getElementById("seabankName").value = "SeaBank - Belanja Keperluan";
+      document.getElementById("jagoName").value = "Bank Jago - Harian";
+      document.getElementById("bcaPctInput").value = 40;
+      document.getElementById("bcaRange").value = 40;
+      document.getElementById("seabankPctInput").value = 35;
+      document.getElementById("seabankRange").value = 35;
+      document.getElementById("jagoPctInput").value = 25;
+      document.getElementById("jagoRange").value = 25;
+      document.getElementById("pocket1Name").value = "Kantong Bensin / Ongkos";
+      document.getElementById("pocket2Name").value = "Kantong Ngopi / Jajan";
+      document.getElementById("pocket3Name").value = "Kantong Kuota Internet";
+      document.getElementById("pocket1Pct").value = 40;
+      document.getElementById("pocket2Pct").value = 36;
+      document.getElementById("pocket3Pct").value = 24;
+      document.getElementById("copyFeedback").textContent = "Setelan dikembalikan ke default.";
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      recalculate();
+    }
+
+    function shortLabel(fullText, fallback) {
+      const clean = (fullText || "").trim();
+      if (!clean) return fallback;
+      const part = clean.split("-")[0].trim();
+      return part || fallback;
+    }
+
+    function recalculate() {
+      const income = getIncomeValue();
+      const bcaPct = Math.max(0, parseFloat(document.getElementById("bcaPctInput").value) || 0);
+      const seabankPct = Math.max(0, parseFloat(document.getElementById("seabankPctInput").value) || 0);
+      const jagoPct = Math.max(0, parseFloat(document.getElementById("jagoPctInput").value) || 0);
+
+      const p1Pct = Math.max(0, parseFloat(document.getElementById("pocket1Pct").value) || 0);
+      const p2Pct = Math.max(0, parseFloat(document.getElementById("pocket2Pct").value) || 0);
+      const p3Pct = Math.max(0, parseFloat(document.getElementById("pocket3Pct").value) || 0);
+
+      const bcaVal = income * (bcaPct / 100);
+      const seabankVal = income * (seabankPct / 100);
+      const jagoVal = income * (jagoPct / 100);
+
+      const p1Val = jagoVal * (p1Pct / 100);
+      const p2Val = jagoVal * (p2Pct / 100);
+      const p3Val = jagoVal * (p3Pct / 100);
+
+      document.getElementById("bcaBadge").textContent = shortLabel(document.getElementById("bcaName").value, "BCA");
+      document.getElementById("seabankBadge").textContent = shortLabel(document.getElementById("seabankName").value, "SeaBank");
+      document.getElementById("jagoBadge").textContent = shortLabel(document.getElementById("jagoName").value, "Bank Jago");
+
+      document.getElementById("bcaAmount").textContent = formatRupiah(bcaVal);
+      document.getElementById("seabankAmount").textContent = formatRupiah(seabankVal);
+      document.getElementById("jagoAmount").textContent = formatRupiah(jagoVal);
+
+      document.getElementById("bcaPctLabel").textContent = bcaPct + "%";
+      document.getElementById("seabankPctLabel").textContent = seabankPct + "%";
+      document.getElementById("jagoPctLabel").textContent = jagoPct + "%";
+
+      document.getElementById("bcaMonthly").textContent = formatRupiah(bcaVal * 4);
+      document.getElementById("seabankMonthly").textContent = formatRupiah(seabankVal * 4);
+      document.getElementById("jagoMonthly").textContent = formatRupiah(jagoVal * 4);
+
+      document.getElementById("jagoHeaderTotal").textContent = formatRupiah(jagoVal);
+      document.getElementById("bensinAmount").textContent = formatRupiah(p1Val);
+      document.getElementById("ngopiAmount").textContent = formatRupiah(p2Val);
+      document.getElementById("kuotaAmount").textContent = formatRupiah(p3Val);
+
+      const totalPct = Math.round((bcaPct + seabankPct + jagoPct) * 10) / 10;
+      const totalAllocated = bcaVal + seabankVal + jagoVal;
+      const diff = income - totalAllocated;
+
+      const totalPctEl = document.getElementById("totalPctText");
+      totalPctEl.textContent = totalPct + "%";
+      totalPctEl.className = totalPct === 100 ? "status-ok" : "status-warn";
+
+      const unallocatedEl = document.getElementById("unallocatedText");
+      if (Math.round(diff) === 0) {
+        unallocatedEl.textContent = "Pas 100%";
+      } else if (diff > 0) {
+        unallocatedEl.textContent = "Sisa: " + formatRupiah(diff);
+      } else {
+        unallocatedEl.textContent = "Lebih: " + formatRupiah(Math.abs(diff));
+      }
+
+      const pocketTotalPct = Math.round((p1Pct + p2Pct + p3Pct) * 10) / 10;
+      const pocketStatusEl = document.getElementById("pocketPctStatus");
+      pocketStatusEl.textContent = "Total: " + pocketTotalPct + "%";
+      pocketStatusEl.style.color = pocketTotalPct === 100 ? "#059669" : "#dc2626";
+
+      const barScale = totalPct > 100 ? totalPct : 100;
+      document.getElementById("barBca").style.width = (bcaPct / barScale * 100) + "%";
+      document.getElementById("barSeabank").style.width = (seabankPct / barScale * 100) + "%";
+      document.getElementById("barJago").style.width = (jagoPct / barScale * 100) + "%";
+
+      saveState();
+    }
+
+    function bindEvents() {
+      const incomeEl = document.getElementById("incomeInput");
+      incomeEl.addEventListener("input", function () {
+        const raw = parseRawDigits(incomeEl.value);
+        incomeEl.value = raw ? formatNumberDots(raw) : "";
+        recalculate();
+      });
+
+      ["bca", "seabank", "jago"].forEach(function (key) {
+        const rangeEl = document.getElementById(key + "Range");
+        const inputEl = document.getElementById(key + "PctInput");
+
+        rangeEl.addEventListener("input", function () {
+          inputEl.value = rangeEl.value;
+          recalculate();
+        });
+
+        inputEl.addEventListener("input", function () {
+          let val = parseFloat(inputEl.value);
+          if (isNaN(val) || val < 0) val = 0;
+          if (val > 100) val = 100;
+          rangeEl.value = val;
+          recalculate();
+        });
+      });
+
+      [
+        "appTitle", "bcaName", "seabankName", "jagoName",
+        "pocket1Name", "pocket2Name", "pocket3Name",
+        "pocket1Pct", "pocket2Pct", "pocket3Pct"
+      ].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", recalculate);
+      });
+    }
+
+    function copyReport() {
+      const title = document.getElementById("appTitle").value.trim() || "PEMBAGIAN PENGHASILAN MINGGUAN";
+      const income = getIncomeValue();
+      const bcaName = document.getElementById("bcaName").value.trim() || "BCA";
+      const seabankName = document.getElementById("seabankName").value.trim() || "SeaBank";
+      const jagoName = document.getElementById("jagoName").value.trim() || "Bank Jago";
+
+      const bcaPct = parseFloat(document.getElementById("bcaPctInput").value) || 0;
+      const seabankPct = parseFloat(document.getElementById("seabankPctInput").value) || 0;
+      const jagoPct = parseFloat(document.getElementById("jagoPctInput").value) || 0;
+
+      const p1Name = document.getElementById("pocket1Name").value.trim() || "Kantong 1";
+      const p2Name = document.getElementById("pocket2Name").value.trim() || "Kantong 2";
+      const p3Name = document.getElementById("pocket3Name").value.trim() || "Kantong 3";
+
+      const p1Pct = parseFloat(document.getElementById("pocket1Pct").value) || 0;
+      const p2Pct = parseFloat(document.getElementById("pocket2Pct").value) || 0;
+      const p3Pct = parseFloat(document.getElementById("pocket3Pct").value) || 0;
+
+      const bcaVal = income * (bcaPct / 100);
+      const seabankVal = income * (seabankPct / 100);
+      const jagoVal = income * (jagoPct / 100);
+
+      const text = [
+        title.toUpperCase(),
+        "Total Masuk: " + formatRupiah(income),
+        "",
+        "1. " + bcaName + " (" + bcaPct + "%): " + formatRupiah(bcaVal),
+        "2. " + seabankName + " (" + seabankPct + "%): " + formatRupiah(seabankVal),
+        "3. " + jagoName + " (" + jagoPct + "%): " + formatRupiah(jagoVal),
+        "   - " + p1Name + " (" + p1Pct + "%): " + formatRupiah(jagoVal * (p1Pct / 100)),
+        "   - " + p2Name + " (" + p2Pct + "%): " + formatRupiah(jagoVal * (p2Pct / 100)),
+        "   - " + p3Name + " (" + p3Pct + "%): " + formatRupiah(jagoVal * (p3Pct / 100))
+      ].join("\n");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          document.getElementById("copyFeedback").textContent = "Rincian berhasil disalin! Tinggal tempel di Notes.";
+        });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        document.getElementById("copyFeedback").textContent = "Rincian berhasil disalin! Tinggal tempel di Notes.";
+      }
+    }
+
+    loadState();
+    bindEvents();
+    recalculate();
+  </script>
+</body>
+</html>
